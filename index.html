@@ -2345,16 +2345,12 @@ function exportRawExcel() {
   const fmtS = v => (v==null?'':String(v));
   const toNum = v => { const n=Number(v); return(!isNaN(n)&&v!==''&&v!==null)?n:fmtS(v); };
 
-  /* 연간평가: year키 정규화 후 정확 매칭 (4분기 구분) */
+  /* 연간평가: year키 정규화 (종합/하반기 구분) */
   function buildEvalMap(c) {
     const m = {};
     (c.annualEval||[]).forEach(e => {
       const raw = String(e.year||'').trim();
-      /* 4분기평가는 별도 키로 보존 */
-      if (raw === '4분기') { if (!m['4분기']) m['4분기'] = fmtS(e.grade); return; }
-      /* "2025_4Q" → "2025_4Q", "2025년" → "2025" */
-      if (raw === '2025_4Q') { if (!m['2025_4Q']) m['2025_4Q'] = fmtS(e.grade); return; }
-      const key = raw.replace(/년$/,'').replace(/[^0-9]/g,'');
+      const key = raw.replace(/년(\(하\))?$/,'$1').replace(/[^0-9()하]/g,'');
       if (key && !m[key]) m[key] = fmtS(e.grade);
     });
     return m;
@@ -2471,10 +2467,8 @@ function exportRawExcel() {
     '채용구분',            // [28]
     '직무확정일1','직무1','직무확정일2','직무2','직무확정일3','직무3', // [29]~[34]
     '부서이동조직(현)','부서이동일(현)','부서이동조직(전)','부서이동일(전)', // [35]~[38]
-    '4분기평가',           // [39]
-    '2025년\n4분기',       // [40]
-    2025,                  // [41]
-    '2024년','2023년','2022년','2021년', // [42]~[45]
+    2025,                  // [39]
+    '2024년','2023년','2022년','2021년', // [40]~[43]
     '다면년도1','긍정1(상)','부정1(상)','다면년도1','긍정1(하)','부정1(하)', // [46]~[51]
     '다면년도2','긍정2(상)','부정2(상)','다면년도2','긍정2(하)','부정2(하)', // [52]~[57]
     '다면년도3','긍정3(상)','부정3(상)','다면년도3','긍정3(하)','부정3(하)', // [58]~[63]
@@ -2520,14 +2514,12 @@ function exportRawExcel() {
       ...jh,
       /* 부서이동 [35]~[38] */
       ...dh,
-      /* 인사평가 [39]~[45] */
-      fmtS(c.q4eval || c.Q4평가 || ev['4분기'] || ''),   // [39] 4분기평가
-      ev['2025_4Q'] || '',                                 // [40] 2025년 4분기
-      ev['2025']   || '',                                  // [41] 2025
-      ev['2024']   || '',                                  // [42] 2024년
-      ev['2023']   || '',                                  // [43] 2023년
-      ev['2022']   || '',                                  // [44] 2022년
-      ev['2021']   || '',                                  // [45] 2021년
+      /* 인사평가 [39]~[43] — 종합평가 (없으면 하반기 대체) */
+      ev['2025'] || ev['2025(하)'] || '',                  // [39] 2025
+      ev['2024'] || ev['2024(하)'] || '',                  // [40] 2024년
+      ev['2023'] || ev['2023(하)'] || '',                  // [41] 2023년
+      ev['2022'] || ev['2022(하)'] || '',                  // [42] 2022년
+      ev['2021'] || ev['2021(하)'] || '',                  // [43] 2021년
       /* 다면평가 [46]~[63] */
       ...me,
       /* 포상 [64]~[69] */
@@ -2602,8 +2594,7 @@ function exportRawExcel() {
     {wch:10},  // 채용구분
     {wch:14},{wch:22},{wch:14},{wch:22},{wch:14},{wch:22}, // 직무이력x3
     {wch:28},{wch:14},{wch:28},{wch:14}, // 부서이동x2
-    {wch:10},  // 4분기평가
-    {wch:10},{wch:8},{wch:8},{wch:8},{wch:8},{wch:8}, // 인사평가
+    {wch:8},{wch:8},{wch:8},{wch:8},{wch:8}, // 인사평가(종합)
     {wch:8},{wch:8},{wch:8},{wch:8},{wch:8},{wch:8}, // 다면1
     {wch:8},{wch:8},{wch:8},{wch:8},{wch:8},{wch:8}, // 다면2
     {wch:8},{wch:8},{wch:8},{wch:8},{wch:8},{wch:8}, // 다면3
@@ -2738,7 +2729,7 @@ function exportExcel(mode) {
     '채용구분',  // col27
     '직무확정일1','직무1','직무확정일2','직무2','직무확정일3','직무3', // col28~33
     '부서이동조직(현)','부서이동일(현)','부서이동조직(전)','부서이동일(전)', // col34~37
-    '2025년\n4분기','2025','2024년','2023년','2022년','2021년', // col38~43
+    2025,'2024년','2023년','2022년','2021년', // col38~42
     // 다면평가 3년도 x 상하
     '다면년도1','긍정1(상)','부정1(상)','다면년도1','긍정1(하)','부정1(하)',  // col44~49
     '다면년도2','긍정2(상)','부정2(상)','다면년도2','긍정2(하)','부정2(하)',  // col50~55
@@ -2750,12 +2741,12 @@ function exportExcel(mode) {
 
   /* ── 데이터 행 ── */
   const dataRows = list.map(c => {
-    // 연간평가: year 값 정규화
+    // 연간평가: year 값 정규화 (종합/하반기)
     const evalByYr = {};
     (c.annualEval||[]).forEach(e => {
       const raw = String(e.year||'').trim();
-      if (raw === '2025_4Q' || raw === '4분기') { evalByYr[raw] = e.grade; return; }
-      evalByYr[raw.replace(/[^0-9]/g,'')] = e.grade;
+      const key = raw.replace(/년(\(하\))?$/,'$1').replace(/[^0-9()하]/g,'');
+      if (key) evalByYr[key] = e.grade;
     });
 
     // 다면평가: year는 숫자 문자열("2025"), half는 "상"/"하"
@@ -2811,16 +2802,15 @@ function exportExcel(mode) {
     // 부서이동 col34~37 (dh[0]=현, dh[1]=전)
     row[34] = dh[0]?.org||''; row[35] = dh[0]?.date||'';
     row[36] = dh[1]?.org||''; row[37] = dh[1]?.date||'';
-    // 종합평가 col38~43
-    row[38] = evalByYr['2025_4Q']||'';
-    row[39] = evalByYr['2025']||'';
-    row[40] = evalByYr['2024']||'';
-    row[41] = evalByYr['2023']||'';
-    row[42] = evalByYr['2022']||'';
-    row[43] = evalByYr['2021']||'';
-    // 다면평가 3슬롯 col44~61
+    // 종합평가 col38~42 (종합 우선, 없으면 하반기)
+    row[38] = evalByYr['2025'] || evalByYr['2025(하)'] || '';
+    row[39] = evalByYr['2024'] || evalByYr['2024(하)'] || '';
+    row[40] = evalByYr['2023'] || evalByYr['2023(하)'] || '';
+    row[41] = evalByYr['2022'] || evalByYr['2022(하)'] || '';
+    row[42] = evalByYr['2021'] || evalByYr['2021(하)'] || '';
+    // 다면평가 3슬롯 col43~60
     for (let k=0;k<3;k++) {
-      const base=44+k*6;
+      const base=43+k*6;
       if (meHasSlot) {
         const slot = k+1;
         const s = meArr.find(e => e.slot === slot && e.half === '상');
@@ -3302,14 +3292,10 @@ function shiftMf(dir) {
    종합평가 표시 헬퍼 (전역)
 ══════════════════════════════════════════════ */
 function fmtEvalYear(yr) {
-  if (yr === '2025_4Q') return '25년 4분기';
-  if (yr === '4분기') return '25년 4분기';
-  return yr;
+  /* "2024년" → "2024", "2024년(하)" → "2024(하)" */
+  return String(yr).replace(/년/, '');
 }
-function isQ4(yr) { return yr === '2025_4Q' || yr === '4분기'; }
 function evalSortKey(yr) {
-  if (yr === '2025_4Q') return '2025.5';
-  if (yr === '4분기') return '2025.4';
   const m = String(yr).match(/(\d{4})/);
   return m ? m[1] : yr;
 }
@@ -3339,7 +3325,7 @@ function renderCandidate(idx) {
   /* 종합평가 */
   const sortedEval = (c.annualEval||[]).slice().sort((a,b)=>evalSortKey(a.year).localeCompare(evalSortKey(b.year)));
   const evalH = sortedEval.map(e=>`
-    <div class="g-chip ${gradeClass(e.grade)}${isQ4(e.year)?' g-q4':''}">
+    <div class="g-chip ${gradeClass(e.grade)}">
       <div class="g-yr">${fmtEvalYear(e.year)}</div>
       <strong class="g-gr">${(e.grade||'').trim()||'—'}</strong>
     </div>`).join('');
@@ -3550,40 +3536,19 @@ function initCharts(c) {
 
   const gradeNum = g => gradeToNum(g);  /* 전역 7점 척도 사용 (S=7 … D=1) */
 
-  /* 종합평가 차트 — 4분기는 점선 + 삼각 마커로 구분 */
+  /* 종합평가 차트 — 종합 + 하반기 대체 */
   const sortedEval = (c.annualEval||[]).slice().sort((a,b)=>evalSortKey(a.year).localeCompare(evalSortKey(b.year)));
-  const annRegular = sortedEval.filter(e=>!isQ4(e.year));
-  const annQ4      = sortedEval.filter(e=>isQ4(e.year));
-  const annAll     = [...annRegular, ...annQ4];
-  if (annAll.length && $('chart-annual')) {
-    const datasets = [{
-      label:'종합평가', data: annRegular.map(e=>gradeNum(e.grade)),
-      borderColor:'#f97316', backgroundColor:'rgba(249,115,22,.1)',
-      pointBackgroundColor:'#f97316', pointRadius:5,
-      tension:.35, fill:true, spanGaps:false
-    }];
-    /* 4분기 데이터가 있으면 별도 데이터셋으로 추가 */
-    if (annQ4.length) {
-      /* 연결선: 마지막 정규 데이터 → 4분기 */
-      const bridgeData = annRegular.map(()=>null);
-      if (annRegular.length) bridgeData[annRegular.length-1] = gradeNum(annRegular[annRegular.length-1].grade);
-      annQ4.forEach(e => bridgeData.push(gradeNum(e.grade)));
-      datasets.push({
-        label:'4분기', data: bridgeData,
-        borderColor:'#fb923c', borderDash:[6,4],
-        backgroundColor:'transparent',
-        pointBackgroundColor: bridgeData.map((v,i) => i >= annRegular.length && v != null ? '#fb923c' : 'transparent'),
-        pointBorderColor: bridgeData.map((v,i) => i >= annRegular.length && v != null ? '#fb923c' : 'transparent'),
-        pointRadius: bridgeData.map((v,i) => i >= annRegular.length && v != null ? 6 : 0),
-        pointStyle: 'triangle',
-        tension:.35, fill:false, spanGaps:true
-      });
-    }
+  if (sortedEval.length && $('chart-annual')) {
     chartAnnual = new Chart($('chart-annual'), {
       type:'line',
       data:{
-        labels: [...annRegular.map(e=>fmtEvalYear(e.year)), ...annQ4.map(e=>fmtEvalYear(e.year))],
-        datasets
+        labels: sortedEval.map(e=>fmtEvalYear(e.year)),
+        datasets: [{
+          label:'종합평가', data: sortedEval.map(e=>gradeNum(e.grade)),
+          borderColor:'#f97316', backgroundColor:'rgba(249,115,22,.1)',
+          pointBackgroundColor:'#f97316', pointRadius:5,
+          tension:.35, fill:true
+        }]
       },
       options: chartOpts()
     });
@@ -5816,26 +5781,28 @@ async function uploadFile1() {
       const dOrg2 = r[col('부서이동조직(전)')], dDate2 = r[col('부서이동일(전)')];
       if (dOrg2 || dDate2) deptHistory.push({ date: fmtDate(dDate2), org: String(dOrg2 || '') });
 
-      /* 연간평가 — 컬럼별 정확 매칭 (4분기/연간 구분) */
+      /* 연간평가 — 종합평가 우선, 없으면 하반기로 대체 (유관본부) */
       const annualEval = [];
-      /* 4분기평가 */
-      const q4Idx = hdr.findIndex(h => h && String(h).replace(/\s/g,'').includes('4분기평가'));
-      if (q4Idx >= 0 && r[q4Idx]) annualEval.push({ year: '4분기', grade: String(r[q4Idx]) });
-      /* 2025년 4분기 (또는 하반기 — 양쪽 헤더 모두 지원) */
-      const qIdx = hdr.findIndex(h => {
-        if (!h) return false;
-        const s = String(h).replace(/\s/g,'');
-        return s.includes('4분기') && !s.includes('4분기평가') || s.includes('하반기');
-      });
-      if (qIdx >= 0 && r[qIdx]) annualEval.push({ year: '2025_4Q', grade: String(r[qIdx]) });
-      /* 2025~2021 연간: '하반기'/'4분기' 컬럼 제외하고 매칭 */
       [2025, 2024, 2023, 2022, 2021].forEach(yr => {
-        const ci = hdr.findIndex((h, idx) => {
+        /* 종합(연간) 컬럼 찾기 */
+        const annualIdx = hdr.findIndex((h, idx) => {
           if (!h || idx < (col('채용구분') >= 0 ? col('채용구분') : 28)) return false;
           const s = String(h).replace(/\s/g,'');
           return (s === String(yr) || s === yr+'년') && !s.includes('하반기') && !s.includes('4분기');
         });
-        if (ci >= 0 && r[ci]) annualEval.push({ year: yr+'년', grade: String(r[ci]) });
+        if (annualIdx >= 0 && r[annualIdx]) {
+          annualEval.push({ year: yr+'년', grade: String(r[annualIdx]), type: 'annual' });
+        } else {
+          /* 종합 없으면 하반기 컬럼으로 대체 */
+          const halfIdx = hdr.findIndex((h, idx) => {
+            if (!h || idx < (col('채용구분') >= 0 ? col('채용구분') : 28)) return false;
+            const s = String(h).replace(/\s/g,'');
+            return s.includes(yr+'') && s.includes('하반기');
+          });
+          if (halfIdx >= 0 && r[halfIdx]) {
+            annualEval.push({ year: yr+'년(하)', grade: String(r[halfIdx]), type: 'half' });
+          }
+        }
       });
 
       /* 다면평가 — 슬롯 단위로 저장 (원본 위치 보존) */
