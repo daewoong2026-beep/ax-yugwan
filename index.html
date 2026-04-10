@@ -1497,7 +1497,7 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
           <div class="lb-badge-dot"></div>
           <div class="lb-badge-text">2026 · April</div>
         </div>
-        <div class="lb-h1">직무급<span class="lb-or">심의 시스템</span><span style="font-size:clamp(16px,1.6vw,22px);font-weight:700;color:rgba(251,146,60,.75);letter-spacing:-0.5px;margin-left:6px;">(영업)</span></div>
+        <div class="lb-h1">직무급<span class="lb-or">심의 시스템</span><span style="font-size:clamp(16px,1.6vw,22px);font-weight:700;color:rgba(251,146,60,.75);letter-spacing:-0.5px;margin-left:6px;">(유관본부)</span></div>
         <div class="lb-en">Job Grade Review System</div>
         <div class="lb-desc">공정 / 투명 / 객관적인 대웅의 직무급.<br>지금 시작해주세요.</div>
       </div>
@@ -1959,7 +1959,7 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px">
               <div class="admin-field">
                 <label class="admin-label">본부 / 실</label>
-                <input class="admin-input" id="inf-dept" placeholder="예) 영업본부">
+                <input class="admin-input" id="inf-dept" placeholder="예) 유관본부">
               </div>
               <div class="admin-field">
                 <label class="admin-label">센터 / 사업부</label>
@@ -1971,11 +1971,11 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
               </div>
               <div class="admin-field">
                 <label class="admin-label">현 직무 / 단계</label>
-                <input class="admin-input" id="inf-currentJob" placeholder="예) 영업 D">
+                <input class="admin-input" id="inf-currentJob" placeholder="예) 잡매니저 D">
               </div>
               <div class="admin-field">
                 <label class="admin-label">지원 직무 / 단계</label>
-                <input class="admin-input" id="inf-applyJob" placeholder="예) 영업 C">
+                <input class="admin-input" id="inf-applyJob" placeholder="예) 잡매니저 C">
               </div>
               <div class="admin-field">
                 <label class="admin-label">심의기준</label>
@@ -2025,7 +2025,7 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px">
               <div class="admin-field">
                 <label class="admin-label">지원 직무 / 단계</label>
-                <input class="admin-input" id="aed-applyJob" placeholder="예) 영업 C, 잡멘토 A 등">
+                <input class="admin-input" id="aed-applyJob" placeholder="예) 잡매니저 C, 잡멘토 A 등">
               </div>
             </div>
             <div style="margin-top:6px;font-size:0.72rem;color:var(--g400);line-height:1.6">
@@ -2220,7 +2220,7 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
         <!-- ① 지원자 기본정보 + 면접관 매핑 -->
         <div style="background:var(--white);border:1px solid var(--g200);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:14px">
           <div style="font-size:0.875rem;font-weight:700;color:var(--g900);margin-bottom:6px">📋 ① 지원자 기본정보 + 면접관 매핑</div>
-          <div style="font-size:0.75rem;color:var(--g500);margin-bottom:12px">시트 "★비영업_클로드공유" → 사번, 성명, 회사, 부서, 인사평가, 다면평가, 포상/징계, 경력<br>시트 "면접관리스트" → INTERVIEWER_MAP 자동 업데이트</div>
+          <div style="font-size:0.75rem;color:var(--g500);margin-bottom:12px">시트 "★유관본부_클로드공유" → 사번, 성명, 회사, 부서, 인사평가, 다면평가, 포상/징계, 경력<br>시트 "면접관리스트" → INTERVIEWER_MAP 자동 업데이트</div>
           <div style="display:flex;gap:16px;margin-bottom:10px;font-size:0.8rem">
             <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mode1" value="merge" checked> 병합 (기존 유지 + 업데이트)</label>
             <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="mode1" value="replace"> 전체 교체 (기존 삭제 후 새로 입력)</label>
@@ -2311,7 +2311,7 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
 /* ══════════════════════════════════════════════════════════
    RAW EXCEL EXPORT (지원서 추출리포트 포맷)
 ══════════════════════════════════════════════════════════ */
-const JR_LABEL = 'R-26-1401 [대웅제약] 26년 4월 직무급_비영업(상시) (진행중)';
+const JR_LABEL = 'R-26-1401 [대웅제약] 26년 4월 직무급_유관본부(상시) (진행중)';
 const QUESTIONS = ['1. 상황','2. 과제','3. 목표','4. 전략','5. 한일','6. 결과(최종성과)'];
 
 function updateRawPreview() {
@@ -2495,7 +2495,7 @@ function exportRawExcel() {
     const pn   = getRwPn(c.penalties|| []); // 6칸
 
     return [
-      '3. 영업',                                         // [0]  구분
+      '3. 유관본부',                                      // [0]  구분
       toNum(c.sabun),                                     // [1]  사원 번호
       fmtS(c.name),                                       // [2]  성명
       fmtS(c.company),                                    // [3]  회사
@@ -5756,7 +5756,7 @@ document.addEventListener('keydown',e=>{
 
 /* ══════════════════════════════════════════════════════════
    ★ 파일 ① 업로드: 지원자 기본정보 + 면접관 매핑
-   시트 "★비영업_클로드공유" (row2=헤더, row3~=데이터)
+   시트 "★유관본부_클로드공유" (row2=헤더, row3~=데이터)
    시트 "면접관리스트" → INTERVIEWER_MAP 갱신
 ══════════════════════════════════════════════════════════ */
 async function uploadFile1() {
@@ -5770,7 +5770,7 @@ async function uploadFile1() {
     const wb = XLSX.read(ab, { type:'array' });
 
     /* ── 시트1: 지원자 기본정보 ── */
-    const mainSheet = wb.SheetNames.find(n => n.includes('클로드') || n.includes('비영업') || n.includes('영업')) || wb.SheetNames[0];
+    const mainSheet = wb.SheetNames.find(n => n.includes('클로드') || n.includes('유관본부') || n.includes('유관')) || wb.SheetNames[0];
     const ws = wb.Sheets[mainSheet];
     const raw = XLSX.utils.sheet_to_json(ws, { header:1, defval:'' });
     /* 헤더 행 자동 감지: '사원' 포함된 행 찾기 */
