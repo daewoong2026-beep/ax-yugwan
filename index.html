@@ -2108,7 +2108,13 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
             <div id="iv-upload-status" style="font-size:0.78rem;color:var(--g500);min-height:20px"></div>
             <!-- 미리보기 테이블 -->
             <div id="iv-upload-preview" style="display:none;margin-top:16px">
-              <div style="font-size:0.82rem;font-weight:700;color:var(--g700);margin-bottom:8px">📋 파싱 결과 미리보기</div>
+              <div style="position:sticky;top:0;z-index:10;background:var(--white);padding:10px 0;border-bottom:2px solid var(--g200);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <div style="font-size:0.82rem;font-weight:700;color:var(--g700)">📋 파싱 결과 미리보기</div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn-admin btn-admin-secondary" onclick="$('iv-upload-preview').style.display='none';$('iv-upload-file').value=''">취소</button>
+                  <button class="btn-admin btn-admin-primary" id="iv-bulk-save-btn" onclick="saveIvBulk()">💾 DB에 저장</button>
+                </div>
+              </div>
               <div style="overflow-x:auto">
                 <table style="width:100%;border-collapse:collapse;font-size:0.76rem">
                   <thead>
@@ -2123,10 +2129,6 @@ input, textarea, select, button { font-family: var(--font-main) !important; }
                   </thead>
                   <tbody id="iv-preview-body"></tbody>
                 </table>
-              </div>
-              <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
-                <button class="btn-admin btn-admin-secondary" onclick="$('iv-upload-preview').style.display='none';$('iv-upload-file').value=''">취소</button>
-                <button class="btn-admin btn-admin-primary" id="iv-bulk-save-btn" onclick="saveIvBulk()">💾 DB에 저장</button>
               </div>
             </div>
           </div>
